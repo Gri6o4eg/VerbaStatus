@@ -2,6 +2,7 @@ import asyncio
 import os
 
 from aiogram import Bot, Dispatcher, F
+from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 from aiogram.filters import CommandStart, Command
 from aiogram.types import Message
@@ -44,7 +45,7 @@ async def cmd_me(message: Message):
 
 
 async def count_messages(message: Message):
-    # игнорируем служебные чаты, если нужно, потом сузим фильтр
+    # считаем только групповые чаты, чтобы не спамить в личке
     if message.chat.type not in ("group", "supergroup"):
         return
 
@@ -52,16 +53,18 @@ async def count_messages(message: Message):
     user_id = message.from_user.id
     username = message.from_user.username
 
-    count = increment_user_message(chat_id, user_id, username)
-    # здесь можно добавить логику уведомлений при смене статуса
-    # пока ничего не пишем в чат, чтобы не было спама
+    increment_user_message(chat_id, user_id, username)
+    # здесь можно добавить уведомление при смене статуса, пока молчим
 
 
 async def main():
     if not BOT_TOKEN:
         raise RuntimeError("BOT_TOKEN не задан. Установи переменную окружения BOT_TOKEN.")
 
-    bot = Bot(token=BOT_TOKEN, parse_mode=ParseMode.HTML)
+    bot = Bot(
+        token=BOT_TOKEN,
+        default=DefaultBotProperties(parse_mode=ParseMode.HTML),
+    )
     dp = Dispatcher()
 
     await on_startup()
@@ -75,4 +78,3 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
-print("VerbaStatus bot started (stub)")
