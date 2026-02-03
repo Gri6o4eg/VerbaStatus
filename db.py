@@ -111,6 +111,9 @@ def get_user_stats(chat_id: int, user_id: int):
 
 
 def get_current_ranks():
+    """
+    Возвращает список рангов [(min_messages, name), ...] по возрастанию порога.
+    """
     with closing(_get_conn()) as conn:
         cur = conn.cursor()
         cur.execute(
@@ -124,6 +127,9 @@ def get_current_ranks():
 
 
 def get_status_by_messages(count: int) -> str:
+    """
+    Определяет статус по количеству сообщений, исходя из таблицы ranks.
+    """
     ranks = get_current_ranks()
     current_name = "Без ранга"
 
@@ -139,7 +145,7 @@ def get_status_by_messages(count: int) -> str:
 def get_top_users(chat_id: int, limit: int = 10):
     """
     Возвращает TOP N пользователей чата по количеству сообщений:
-    [(username, messages), ...]
+    [(username_or_empty, messages), ...]
     """
     with closing(_get_conn()) as conn:
         cur = conn.cursor()

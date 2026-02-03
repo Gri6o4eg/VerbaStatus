@@ -14,6 +14,7 @@ from db import (
     get_status_by_messages,
     update_user_status,
     get_top_users,
+    get_current_ranks,
 )
 
 
@@ -41,7 +42,7 @@ async def cmd_start(message: Message):
     await message.answer(
         "Привет! Я VerbaStatus бот.\n"
         "Я считаю сообщения в чате и присваиваю статус по активности.\n\n"
-        "Доступные команды:\n"
+        "Команды:\n"
         "/me — показать твой статус\n"
         "/top — топ активных участников\n"
         "/ranks — текущая таблица рангов."
@@ -77,6 +78,7 @@ async def cmd_top(message: Message):
 
     lines = []
     for idx, (username, count) in enumerate(top, start=1):
+        # Если нет username, показываем просто порядковый номер
         name = username or f"Пользователь #{idx}"
         lines.append(f"{idx}. {name} — {count} сообщений")
 
